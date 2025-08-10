@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دمج الصور عالية الجودة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .main-content {
+            padding: 40px;
+        }
+        
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .upload-box {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-box:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .upload-box.has-image {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .upload-box.drag-over {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+        
+        .file-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .preview-container {
+            margin-top: 15px;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            object-fit: contain;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .controls h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.3rem;
+        }
+        
+        .merge-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .option-btn {
+            padding: 15px 25px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1rem;
+        }
+        
+        .option-btn:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .option-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .merge-btn {
+            width: 100%;
+            padding: 18px 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .merge-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .merge-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-section {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .result-canvas {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            object-fit: contain;
+        }
+        
+        .download-btn {
+            padding: 15px 30px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .upload-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🖼️ دمج الصور فائقة الجودة</h1>
+            <p>ادمج صور بحجم 15,000×1,080 وأكبر مع الحفاظ على الدقة الكاملة</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <div class="upload-box" onclick="document.getElementById('image1').click()">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">اختر الصورة الأولى</div>
+                    <input type="file" id="image1" class="file-input" accept="image/*">
+                    <div class="preview-container" id="preview1"></div>
+                </div>
+                
+                <div class="upload-box" onclick="document.getElementById('image2').click()">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">اختر الصورة الثانية</div>
+                    <input type="file" id="image2" class="file-input" accept="image/*">
+                    <div class="preview-container" id="preview2"></div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <h3>اختر طريقة الدمج:</h3>
+                <div class="merge-options">
+                    <button class="option-btn active" data-type="horizontal">جنباً إلى جنب 🔄<br><small>مناسب للصور العادية</small></button>
+                    <button class="option-btn" data-type="vertical">فوق بعض ⬆️<br><small>مثالي للسكرين شوت الطويلة (15000×1080)</small></button>
+                    <button class="option-btn" data-type="overlay">تراكب شفاف 🎭<br><small>دمج بالشفافية</small></button>
+                </div>
+                
+                <button class="merge-btn" id="mergeBtn" disabled>دمج الصور ✨</button>
+            </div>
+            
+            <div class="result-section" id="resultSection" style="display: none;">
+                <h3>النتيجة:</h3>
+                <canvas id="resultCanvas" class="result-canvas"></canvas>
+                <br>
+                <button class="download-btn" id="downloadBtn">تحميل الصورة المدموجة 📥</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let image1 = null;
+        let image2 = null;
+        let mergeType = 'horizontal';
+        
+        // تحميل الصور
+        document.getElementById('image1').addEventListener('change', function(e) {
+            loadImage(e.target.files[0], 1);
+        });
+        
+        document.getElementById('image2').addEventListener('change', function(e) {
+            loadImage(e.target.files[0], 2);
+        });
+        
+        function loadImage(file, imageNumber) {
+            if (!file) return;
+            
+            // التأكد من أن الملف صورة
+            if (!file.type.startsWith('image/')) {
+                alert('يرجى اختيار ملف صورة فقط');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    if (imageNumber === 1) {
+                        image1 = img;
+                        showPreview(img, 'preview1');
+                    } else {
+                        image2 = img;
+                        showPreview(img, 'preview2');
+                    }
+                    checkCanMerge();
+                };
+                img.onerror = function() {
+                    alert('فشل في تحميل الصورة. تأكد من أن الملف صحيح.');
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = function() {
+                alert('فشل في قراءة الملف');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function showPreview(img, previewId) {
+            const preview = document.getElementById(previewId);
+            const uploadBox = preview.closest('.upload-box');
+            
+            // حساب أبعاد المعاينة مع الحفاظ على النسبة للصور الطويلة جداً
+            const maxWidth = 250;
+            const maxHeight = 400; // زيادة للصور الطويلة جداً
+            let width = img.width;
+            let height = img.height;
+            
+            // حساب النسبة للصور الطويلة جداً (مثل 15000x1080)
+            const aspectRatio = width / height;
+            
+            if (aspectRatio < 0.1 || height > 10000) { // صور طويلة جداً أو عالية جداً
+                if (height > maxHeight) {
+                    width = (width * maxHeight) / height;
+                    height = maxHeight;
+                }
+                if (width > maxWidth) {
+                    height = (height * maxWidth) / width;
+                    width = maxWidth;
+                }
+            } else {
+                // المعالجة العادية للصور
+                if (width > maxWidth) {
+                    height = (height * maxWidth) / width;
+                    width = maxWidth;
+                }
+                if (height > maxHeight) {
+                    width = (width * maxHeight) / height;
+                    height = maxHeight;
+                }
+            }
+            
+            // تحديد نوع الصورة بدقة أكثر
+            let imageType = '';
+            const ratio = img.height / img.width;
+            if (ratio > 10) imageType = ' (سكرين شوت طويل جداً)';
+            else if (ratio > 5) imageType = ' (سكرين شوت طويل)';
+            else if (ratio > 2) imageType = ' (صورة عمودية)';
+            else if (ratio < 0.2) imageType = ' (صورة عريضة جداً)';
+            else if (ratio < 0.5) imageType = ' (صورة عريضة)';
+            
+            // حساب حجم الملف التقريبي
+            const fileSizeMB = Math.round((img.width * img.height * 4) / (1024 * 1024) * 100) / 100;
+            
+            preview.innerHTML = `
+                <img src="${img.src}" class="preview-image" 
+                     style="width: ${width}px; height: ${height}px; object-fit: contain;" alt="معاينة">
+                <div style="margin-top: 10px; font-size: 0.85rem; color: #666; line-height: 1.4;">
+                    <strong>الأبعاد:</strong> ${img.width.toLocaleString()} × ${img.height.toLocaleString()} بكسل${imageType}<br>
+                    <strong>الحجم:</strong> ~${fileSizeMB} ميجابايت
+                </div>
+            `;
+            uploadBox.classList.add('has-image');
+        }
+        
+        // اختيار نوع الدمج
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                mergeType = this.dataset.type;
+            });
+        });
+        
+        function checkCanMerge() {
+            const canMerge = image1 && image2;
+            document.getElementById('mergeBtn').disabled = !canMerge;
+        }
+        
+        // دمج الصور
+        document.getElementById('mergeBtn').addEventListener('click', mergeImages);
+        
+        function mergeImages() {
+            if (!image1 || !image2) {
+                alert('يرجى اختيار صورتين أولاً');
+                return;
+            }
+            
+            // عرض رسالة تحميل للصور الكبيرة
+            const totalPixels = (image1.width * image1.height) + (image2.width * image2.height);
+            if (totalPixels > 50000000) { // أكثر من 50 مليون بكسل
+                const loadingMsg = document.createElement('div');
+                loadingMsg.id = 'loadingMsg';
+                loadingMsg.style.cssText = `
+                    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                    background: rgba(0,0,0,0.8); color: white; padding: 20px 30px;
+                    border-radius: 10px; z-index: 1000; text-align: center;
+                `;
+                loadingMsg.innerHTML = '⏳ جاري معالجة الصور الكبيرة...<br>قد تستغرق بعض الوقت';
+                document.body.appendChild(loadingMsg);
+            }
+            
+            // استخدام setTimeout لإتاحة عرض رسالة التحميل
+            setTimeout(() => {
+                try {
+                    const canvas = document.getElementById('resultCanvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // مسح الكانفاس السابق
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    let canvasWidth, canvasHeight;
+                    
+                    // فحص إذا كانت إحدى الصور طويلة جداً (مثل 15000x1080)
+                    const img1Ratio = image1.height / image1.width;
+                    const img2Ratio = image2.height / image2.width;
+                    const isExtremelyLong = img1Ratio > 10 || img2Ratio > 10 || 
+                                          image1.height > 10000 || image2.height > 10000;
+                    
+                    switch(mergeType) {
+                        case 'horizontal':
+                            canvasWidth = image1.width + image2.width;
+                            canvasHeight = Math.max(image1.height, image2.height);
+                            
+                            // تحقق من حدود الكانفاس
+                            if (canvasWidth > 32767 || canvasHeight > 32767) {
+                                throw new Error('الأبعاد كبيرة جداً. يرجى استخدام صور أصغر أو الوضع العمودي.');
+                            }
+                            
+                            canvas.width = canvasWidth;
+                            canvas.height = canvasHeight;
+                            
+                            // رسم خلفية بيضاء
+                            ctx.fillStyle = 'white';
+                            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+                            
+                            // للصور الطويلة جداً، ضعها في الأعلى
+                            let y1, y2;
+                            if (isExtremelyLong) {
+                                y1 = 0;
+                                y2 = 0;
+                            } else {
+                                y1 = (canvasHeight - image1.height) / 2;
+                                y2 = (canvasHeight - image2.height) / 2;
+                            }
+                            
+                            ctx.drawImage(image1, 0, y1);
+                            ctx.drawImage(image2, image1.width, y2);
+                            break;
+                            
+                        case 'vertical':
+                            canvasWidth = Math.max(image1.width, image2.width);
+                            canvasHeight = image1.height + image2.height;
+                            
+                            // تحقق من حدود الكانفاس للصور الطويلة جداً
+                            if (canvasWidth > 32767 || canvasHeight > 65535) {
+                                // للصور الطويلة جداً، نستخدم حدود أعلى
+                                if (canvasHeight > 100000) {
+                                    throw new Error('الارتفاع الإجمالي كبير جداً. يرجى استخدام صور أقصر.');
+                                }
+                            }
+                            
+                            canvas.width = canvasWidth;
+                            canvas.height = canvasHeight;
+                            
+                            // رسم خلفية بيضاء
+                            ctx.fillStyle = 'white';
+                            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+                            
+                            // رسم الصور مع محاذاة وسط أفقي
+                            const x1 = (canvasWidth - image1.width) / 2;
+                            const x2 = (canvasWidth - image2.width) / 2;
+                            
+                            ctx.drawImage(image1, x1, 0);
+                            ctx.drawImage(image2, x2, image1.height);
+                            break;
+                            
+                        case 'overlay':
+                            canvasWidth = Math.max(image1.width, image2.width);
+                            canvasHeight = Math.max(image1.height, image2.height);
+                            
+                            if (canvasWidth > 32767 || canvasHeight > 65535) {
+                                throw new Error('أبعاد الصورة كبيرة جداً للتراكب. يرجى استخدام صور أصغر.');
+                            }
+                            
+                            canvas.width = canvasWidth;
+                            canvas.height = canvasHeight;
+                            
+                            // رسم خلفية بيضاء
+                            ctx.fillStyle = 'white';
+                            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+                            
+                            // رسم الصورة الأولى في المنتصف
+                            const x1_overlay = (canvasWidth - image1.width) / 2;
+                            const y1_overlay = (canvasHeight - image1.height) / 2;
+                            ctx.drawImage(image1, x1_overlay, y1_overlay);
+                            
+                            // رسم الصورة الثانية بشفافية في المنتصف
+                            ctx.globalAlpha = 0.6;
+                            const x2_overlay = (canvasWidth - image2.width) / 2;
+                            const y2_overlay = (canvasHeight - image2.height) / 2;
+                            ctx.drawImage(image2, x2_overlay, y2_overlay);
+                            ctx.globalAlpha = 1;
+                            break;
+                    }
+                    
+                    // عرض معلومات النتيجة مع تنسيق الأرقام
+                    const resultInfo = document.createElement('div');
+                    resultInfo.style.marginTop = '15px';
+                    resultInfo.style.fontSize = '0.9rem';
+                    resultInfo.style.color = '#666';
+                    resultInfo.style.lineHeight = '1.5';
+                    
+                    const fileSizeEstimate = Math.round((canvasWidth * canvasHeight * 4) / (1024 * 1024) * 100) / 100;
+                    const totalPixels = (canvasWidth * canvasHeight) / 1000000; // بالمليون
+                    
+                    let sizeWarning = '';
+                    if (fileSizeEstimate > 100) {
+                        sizeWarning = ' ⚠️ (ملف كبير جداً - قد يستغرق التحميل وقت)';
+                    } else if (fileSizeEstimate > 50) {
+                        sizeWarning = ' ⚠️ (ملف كبير)';
+                    }
+                    
+                    let performanceNote = '';
+                    if (totalPixels > 100) {
+                        performanceNote = '<br><small style="color: #e74c3c;">💡 نصيحة: الصور الكبيرة جداً قد تبطئ المتصفح</small>';
+                    }
+                    
+                    resultInfo.innerHTML = `
+                        <strong>📊 معلومات النتيجة:</strong><br>
+                        <strong>الأبعاد:</strong> ${canvasWidth.toLocaleString()} × ${canvasHeight.toLocaleString()} بكسل<br>
+                        <strong>إجمالي البكسل:</strong> ${totalPixels.toFixed(1)} مليون بكسل<br>
+                        <strong>حجم الملف المتوقع:</strong> ~${fileSizeEstimate} ميجابايت${sizeWarning}
+                        ${performanceNote}
+                    `;
+                    
+                    const resultSection = document.getElementById('resultSection');
+                    const existingInfo = resultSection.querySelector('div[style*="margin-top: 15px"]');
+                    if (existingInfo) {
+                        existingInfo.remove();
+                    }
+                    resultSection.appendChild(resultInfo);
+                    
+                    document.getElementById('resultSection').style.display = 'block';
+                    
+                    // إزالة رسالة التحميل
+                    const loadingMsg = document.getElementById('loadingMsg');
+                    if (loadingMsg) {
+                        loadingMsg.remove();
+                    }
+                    
+                    // التمرير للنتيجة
+                    setTimeout(() => {
+                        document.getElementById('resultSection').scrollIntoView({ 
+                            behavior: 'smooth' 
+                        });
+                    }, 100);
+                    
+                } catch (error) {
+                    // إزالة رسالة التحميل عند الخطأ
+                    const loadingMsg = document.getElementById('loadingMsg');
+                    if (loadingMsg) {
+                        loadingMsg.remove();
+                    }
+                    
+                    alert('حدث خطأ أثناء دمج الصور: ' + error.message);
+                    console.error('خطأ في دمج الصور:', error);
+                }
+            }, 100);
+        }
+        
+        // تحميل الصورة
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            const canvas = document.getElementById('resultCanvas');
+            
+            try {
+                // إنشاء رابط التحميل
+                const link = document.createElement('a');
+                const timestamp = new Date().toISOString().slice(0,19).replace(/[:-]/g, '');
+                link.download = `merged_image_${timestamp}.png`;
+                
+                // تحويل الكانفاس إلى blob للحصول على جودة أفضل
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    link.href = url;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    // تنظيف الذاكرة
+                    setTimeout(() => URL.revokeObjectURL(url), 100);
+                }, 'image/png', 1.0);
+                
+            } catch (error) {
+                alert('حدث خطأ أثناء تحميل الصورة: ' + error.message);
+            }
+        });
+        
+        // منع السحب والإفلات على الصفحة كلها
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            document.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        // إضافة دعم السحب والإفلات للمربعات
+        document.querySelectorAll('.upload-box').forEach((box, index) => {
+            ['dragenter', 'dragover'].forEach(eventName => {
+                box.addEventListener(eventName, function(e) {
+                    this.classList.add('drag-over');
+                }, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                box.addEventListener(eventName, function(e) {
+                    this.classList.remove('drag-over');
+                }, false);
+            });
+            
+            box.addEventListener('drop', function(e) {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    loadImage(files[0], index + 1);
+                }
+            }, false);
+        });
+    </script>
+</body>
+</html>
